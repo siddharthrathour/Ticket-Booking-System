@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login - Railway System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="user-page">
+    <div class="container animate-fade" style="max-width: 400px; margin-top: 5rem;">
+        <div class="card">
+            <h2 class="text-center">User Login</h2>
+            <form action="LoginServlet" method="POST">
+                <input type="hidden" name="role" value="USER">
+
+                <div id="error-msg" style="color: red; text-align: center; display: none; margin-bottom: 1rem;">
+                    Invalid Username or Password!
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <button type="submit">Login</button>
+            </form>
+            <script>
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.has('error')) {
+                    document.getElementById('error-msg').style.display = 'block';
+                }
+            </script>
+            <div class="mt-4 text-center">
+                <p class="text-sm">Don't have an account? <a href="user_register.html">Create Account</a></p>
+                <p class="text-sm mt-4"><a href="index.html">Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

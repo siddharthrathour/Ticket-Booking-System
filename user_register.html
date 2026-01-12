@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Register - Railway System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="user-page">
+    <div class="container animate-fade" style="max-width: 400px; margin-top: 5vh;">
+        <h2 class="text-center">User Registration</h2>
+        <form action="RegisterServlet" method="POST">
+            <input type="hidden" name="role" value="USER">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <!-- Optional: Confirm Password could be added here and validated in JS or Backend -->
+
+            <button type="submit">Sign Up</button>
+        </form>
+        <div class="mt-4 text-center">
+            <p class="text-sm">Already have an account? <a href="user_login.html">Login</a></p>
+        </div>
+    </div>
+    </div>
+</body>
+
+</html>

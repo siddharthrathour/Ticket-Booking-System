@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Railway System</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function toggleProfilePopup(event) {
+            event.stopPropagation();
+            const popup = document.getElementById('profilePopup');
+            if (popup.style.display === 'none') {
+                fetch('LoginServlet') // Fetches current user info
+                    .then(response => {
+                        if (response.ok) return response.json();
+                        throw new Error('Not logged in');
+                    })
+                    .then(data => {
+                        document.getElementById('popupUsername').textContent = data.username;
+                        if (data.empId) {
+                            document.getElementById('popupId').textContent = 'Emp ID: ' + data.empId;
+                        } else {
+                            document.getElementById('popupId').textContent = 'Identity No: ' + (data.identityNo || 'N/A');
+                        }
+                        popup.style.display = 'block';
+                    })
+                    .catch(err => {
+                        console.error('Error fetching profile:', err);
+                        // Fallback or redirect if session expired
+                    });
+            } else {
+                popup.style.display = 'none';
+            }
+        }
+
+        // Close popup when clicking outside
+        document.addEventListener('click', function (event) {
+            const popup = document.getElementById('profilePopup');
+            if (popup && popup.style.display === 'block' && !event.target.closest('#profilePopup') && !event.target.closest('.profile-img')) {
+                popup.style.display = 'none';
+            }
+        });
+    </script>
+    <style>
+        .nav-btn {
+            margin-right: 10px;
+            width: auto;
+            padding: 0.5rem 1rem;
+        }
+
+        .section {
+            display: none;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+
+<body onload="showSection('updateTrain')" class="admin-page">
+    <div class="container animate-fade">
+        <header class="flex-between flex-row">
+            <h1>Admin Dashboard</h1>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="position: relative; cursor: pointer;">
+                    <img src="profile_icon.png" alt="Admin Profile" class="profile-img"
+                        onclick="toggleProfilePopup(event)" style="width: 40px; height: 40px; border-radius: 50%;">
+                    <div id="profilePopup"
+                        style="display: none; position: absolute; top: 50px; right: 0; background: white; padding: 15px; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); min-width: 200px; z-index: 1001; text-align: left; color: #333;">
+                        <p id="popupUsername"
+                            style="font-weight: bold; margin: 0; font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 5px;">
+                            Admin</p>
+                        <p id="popupId" style="margin: 0; font-size: 0.9rem; color: #666;">ID: ...</p>
+                    </div>
+                </div>
+                <a href="LogoutServlet" class="button secondary"
+                    style="width: auto; padding: 0.5rem 1rem; margin: 0;">Logout</a>
+            </div>
+        </header>
+
+        <div class="flex-row">
+            <button class="nav-btn" onclick="showSection('viewStatus')">View Train Status</button>
+            <button class="nav-btn" onclick="showSection('updateTrain')">Update Train Status</button>
+            <button class="nav-btn" onclick="showSection('updateDetails')">Update Train Details</button>
+            <button class="nav-btn" onclick="showSection('updateSeats')">Update Availability</button>
+            <button class="nav-btn" onclick="showSection('addTrain')">Add New Train</button>
+        </div>
+
+        <!-- View Train Status -->
+        <div id="viewStatus" class="section card">
+            <h2>View Train Status</h2>
+            <form action="TrainServlet" method="GET">
+                <input type="hidden" name="action" value="viewStatus">
+                <div class="form-group">
+                    <label>Train No</label>
+                    <input type="number" name="trainNo" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" required>
+                </div>
+                <button type="submit">Check Status</button>
+            </form>
+            <br>
+            <div style="text-align: center;">
+                <p>OR</p>
+                <a href="TrainServlet?action=viewAllStatus" class="button"
+                    style="display:inline-block; width:auto;">View All Trains Status (Next 5 Days)</a>
+            </div>
+        </div>
+
+        <!-- Update Train Status -->
+        <div id="updateTrain" class="section card">
+            <h2>Update Train Status</h2>
+            <form action="TrainServlet" method="POST">
+                <input type="hidden" name="action" value="updateStatus">
+                <div class="form-group">
+                    <label>Train No</label>
+                    <input type="number" name="trainNo" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="RUNNING">RUNNING</option>
+                        <option value="CANCELLED">CANCELLED</option>
+                    </select>
+                </div>
+                <button type="submit" class="danger">Update Status</button>
+            </form>
+        </div>
+
+        <!-- Update Train Details -->
+        <div id="updateDetails" class="section card">
+            <h2>Update Train Details</h2>
+            <form action="TrainServlet" method="POST">
+                <input type="hidden" name="action" value="updateDetails">
+                <div class="form-group">
+                    <label>Train No (Existing)</label>
+                    <input type="number" name="trainNo" required>
+                </div>
+                <div class="form-group">
+                    <label>Train Name</label>
+                    <input type="text" name="trainName" required>
+                </div>
+                <div class="form-group">
+                    <label>Source</label>
+                    <input type="text" name="source" required>
+                </div>
+                <div class="form-group">
+                    <label>Destination</label>
+                    <input type="text" name="destination" required>
+                </div>
+                <div class="form-group">
+                    <label>Departure Time</label>
+                    <input type="text" name="departureTime" placeholder="e.g. 10:30 AM" required>
+                </div>
+                <div class="form-group">
+                    <label>Arrival Time</label>
+                    <input type="text" name="arrivalTime" placeholder="e.g. 06:00 PM" required>
+                </div>
+                <div class="form-group">
+                    <label>Sleeper Seats (Capacity)</label>
+                    <input type="number" name="slSeats" required>
+                </div>
+                <div class="form-group">
+                    <label>AC Seats (Capacity)</label>
+                    <input type="number" name="acSeats" required>
+                </div>
+                <button type="submit">Update Details</button>
+            </form>
+        </div>
+
+        <!-- Update Availability -->
+        <div id="updateSeats" class="section hidden">
+            <h2>Update Availability</h2>
+            <form action="TrainServlet" method="post">
+                <input type="hidden" name="action" value="updateSeats">
+                <div class="form-group">
+                    <label>Train No</label>
+                    <input type="number" name="trainNo" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Sleeper Seats</label>
+                    <input type="number" name="slSeats" required>
+                </div>
+                <div class="form-group">
+                    <label>AC Seats</label>
+                    <input type="number" name="acSeats" required>
+                </div>
+                <button type="submit" class="button">Update Seats</button>
+            </form>
+        </div>
+
+        <!-- Add New Train -->
+        <div id="addTrain" class="section card">
+            <h2>Add New Train</h2>
+            <form action="TrainServlet" method="post">
+                <input type="hidden" name="action" value="add">
+                <div class="form-group">
+                    <label>Train No</label>
+                    <input type="number" name="trainNo" required>
+                </div>
+                <div class="form-group">
+                    <label>Train Name</label>
+                    <input type="text" name="trainName" required>
+                </div>
+                <div class="form-group">
+                    <label>Source</label>
+                    <input type="text" name="source" required>
+                </div>
+                <div class="form-group">
+                    <label>Destination</label>
+                    <input type="text" name="destination" required>
+                </div>
+                <div class="form-group">
+                    <label>Sleeper Seats</label>
+                    <input type="number" name="slSeats" required>
+                </div>
+                <div class="form-group">
+                    <label>AC Seats</label>
+                    <input type="number" name="acSeats" required>
+                </div>
+                <div class="form-group">
+                    <label>Departure Time</label>
+                    <input type="text" name="departureTime" placeholder="e.g. 10:30 AM" required>
+                </div>
+                <div class="form-group">
+                    <label>Arrival Time</label>
+                    <input type="text" name="arrivalTime" placeholder="e.g. 06:00 PM" required>
+                </div>
+                <button type="submit">Add Train</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

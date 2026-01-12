@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Register - Railway System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="admin-page">
+    <div class="container animate-fade" style="max-width: 400px; margin-top: 5rem;">
+        <div class="card">
+            <h2 class="text-center">Create Admin Account</h2>
+            <form action="RegisterServlet" method="POST">
+                <input type="hidden" name="role" value="ADMIN">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="empId">Employee ID</label>
+                    <input type="text" id="empId" name="empId" required>
+                </div>
+
+                <button type="submit">Sign Up</button>
+            </form>
+            <div class="mt-4 text-center">
+                <p class="text-sm">Already have an account? <a href="admin_login.html">Login</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
